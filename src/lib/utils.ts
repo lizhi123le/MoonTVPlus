@@ -266,12 +266,38 @@ function describeEndpoint(response: Response, context: string): string {
   return `${context} 返回 ${host ? `${host} ` : ''}${statusText}`;
 }
 
+/**
+ * 判断 HTML 响应是否来自 Cloudflare 边缘的错误/拦截页。
+ * 典型特征：标题 "Attention Required! | Cloudflare"、"Error 1020"、
+ * 正文含 "Cloudflare Ray ID"，且 server 头为 cloudflare。
+ */
+function isCloudflareBlockPage(response: Response, body: string): boolean {
+  const head = body.slice(0, 4000);
+  if (/Attention Required! \| Cloudflare/i.test(head)) return true;
+  if (/CF-ERROR|cf-error-details|Cloudflare Ray ID/i.test(head)) return true;
+  const server = (response.headers?.get?.('server') || '').toLowerCase();
+  return server.includes('cloudflare') && (response.status === 403 || response.status === 1020);
+}
+
 /** 构造「拿到 HTML 而不是 JSON」的可读原因，供 readErrorDetail / readJsonResponse 共用 */
 function describeHtmlFailure(
   response: Response,
   context: string,
   body: string
 ): string {
+  if (isCloudflareBlockPage(response, body)) {
+    return (
+      `请求被 Cloudflare 防火墙拦截（WAF）：${describeEndpoint(
+        response,
+        context
+      )}（text/html）。` +
+      `请求在到达应用之前就被边缘节点拒绝，与服务端权限、Cookie 或 PASSWORD 等环境变量无关。` +
+      `常见触发原因：WAF 托管规则/自定义规则拦截了路径末段为 config 的接口（如 /api/admin/config、/api/tvbox/config），` +
+      `或启用了「I'm Under Attack」/速率限制。` +
+      `处理办法：在 Cloudflare 控制台 Security → WAF 里为该 URI 添加 Skip/例外规则，或改用不含 config 的接口路径。` +
+      (body ? ` 响应片段：${previewBody(body)}` : '')
+    );
+  }
   return (
     `接口返回 HTML（域名/部署异常）：${describeEndpoint(response, context)}（text/html）。` +
     `常见原因：该域名未同步部署、缺少 PASSWORD 等环境变量被重定向到 /warning、或命中静态站首页兜底。` +

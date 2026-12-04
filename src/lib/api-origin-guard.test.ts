@@ -145,4 +145,14 @@ describe('isHtmlResponse / readErrorDetail / readJsonResponse', () => {
       /接口返回 HTML（域名\/部署异常）/
     );
   });
+
+  it('识别 Cloudflare WAF 拦截页并给出针对性提示', async () => {
+    const cfBlock = makeResponse(
+      '<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title></head><body>Cloudflare Ray ID: 8f2c1d</body></html>',
+      { status: 403, contentType: 'text/html; charset=UTF-8' }
+    );
+    await expect(
+      readJsonResponse(cfBlock, 'GET /api/admin/config')
+    ).rejects.toThrow(/请求被 Cloudflare 防火墙拦截（WAF）/);
+  });
 });
