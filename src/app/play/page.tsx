@@ -504,7 +504,7 @@ function PlayPageClient() {
   // 网页全屏状态 - 控制导航栏的显示隐藏
   const [isWebFullscreen, setIsWebFullscreen] = useState(false);
   // 原生全屏状态
-  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const [, setIsNativeFullscreen] = useState(false);
 
   // 监听浏览器原生全屏事件
   useEffect(() => {
@@ -750,7 +750,7 @@ function PlayPageClient() {
   );
 
   // 弹幕热力图完全禁用开关（默认不禁用，即启用热力图功能）
-  const [danmakuHeatmapDisabled, setDanmakuHeatmapDisabled] = useState<boolean>(() => {
+  const [danmakuHeatmapDisabled] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const v = localStorage.getItem('danmaku_heatmap_disabled');
       if (v !== null) return v === 'true';
@@ -779,7 +779,6 @@ function PlayPageClient() {
   const [danmakuMatches, setDanmakuMatches] = useState<DanmakuAnime[]>([]);
   const [showDanmakuSourceSelector, setShowDanmakuSourceSelector] = useState(false);
   const [showDanmakuFilterSettings, setShowDanmakuFilterSettings] = useState(false);
-  const [currentSearchKeyword, setCurrentSearchKeyword] = useState<string>(''); // 当前搜索使用的关键词
   const [toast, setToast] = useState<ToastProps | null>(null);
   const [isTranscoding, setIsTranscoding] = useState(false);
 
@@ -880,16 +879,6 @@ function PlayPageClient() {
     setNetdiskTMDBMeta(null);
     setPendingNetdiskTMDBData(null);
   }, [currentSource, currentId]);
-
-  // 解析 source 参数以获取 embyKey（仅用于 API 调用）
-  const parseSourceForApi = (source: string): { source: string; embyKey?: string } => {
-    source = normalizeNetdiskSource(source);
-    if (source.startsWith('emby_')) {
-      const key = source.substring(5);
-      return { source: 'emby', embyKey: key };
-    }
-    return { source };
-  };
 
   const isLazyDetailSource = (source?: string) => {
     if (!source) return false;
@@ -6338,7 +6327,6 @@ function PlayPageClient() {
 
         // 确定初始集数索引
         let initialIndex = 0;
-        let shouldResumeTime = false;
 
         if (record) {
           // 有播放记录
@@ -6350,7 +6338,6 @@ function PlayPageClient() {
             // 如果播放记录的集数和点击的文件集数一致，则使用播放记录的时间
             if (recordIndex === detailData.initialEpisodeIndex) {
               initialIndex = recordIndex;
-              shouldResumeTime = true;
               resumeTimeRef.current = recordTime;
               console.log('[Play] 播放记录集数与点击文件一致，恢复播放进度:', recordTime);
             } else {
@@ -6366,7 +6353,6 @@ function PlayPageClient() {
           } else {
             // 没有initialEpisodeIndex，使用播放记录
             initialIndex = recordIndex;
-            shouldResumeTime = true;
             resumeTimeRef.current = recordTime;
             console.log('[Play] 使用播放记录集数:', initialIndex);
           }
@@ -10268,7 +10254,6 @@ function PlayPageClient() {
               window.addEventListener('resize', resizeHandler);
 
               let heatmapData: number[] = [];
-              let isHovering = false;
               let hoverTime = 0;
               let tooltipEl: HTMLElement | null = null;
 
@@ -10482,7 +10467,6 @@ function PlayPageClient() {
                 const percentage = x / rect.width;
                 const duration = artPlayerRef.current.duration || 0;
                 hoverTime = percentage * duration;
-                isHovering = true;
 
                 // 创建或更新提示框
                 if (!tooltipEl) {
@@ -10511,7 +10495,6 @@ function PlayPageClient() {
 
               // 鼠标离开事件
               canvas.addEventListener('mouseleave', () => {
-                isHovering = false;
                 if (tooltipEl) {
                   tooltipEl.style.display = 'none';
                 }

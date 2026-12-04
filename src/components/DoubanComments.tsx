@@ -20,10 +20,6 @@ interface DoubanCommentsProps {
 }
 
 // 获取运行时配置的类型
-interface RuntimeConfig {
-  EnableComments: boolean;
-}
-
 export default function DoubanComments({ doubanId }: DoubanCommentsProps) {
   const [comments, setComments] = useState<DoubanComment[]>([]);
   const [loading, setLoading] = useState(false);

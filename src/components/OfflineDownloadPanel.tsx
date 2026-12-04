@@ -35,7 +35,7 @@ interface OfflineDownloadPanelProps {
 
 export function OfflineDownloadPanel({ isOpen, onClose }: OfflineDownloadPanelProps) {
   const [tasks, setTasks] = useState<OfflineDownloadTask[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [viewMode, setViewMode] = useState<'tasks' | 'library'>('tasks'); // 视图模式：任务列表或视频库
 
@@ -85,7 +85,7 @@ export function OfflineDownloadPanel({ isOpen, onClose }: OfflineDownloadPanelPr
       });
 
       if (response.ok) {
-        const data = await response.json();
+        await response.json();
         // 更新任务状态（保留进度，只重试失败的片段）
         setTasks((prev) =>
           prev.map((t) =>

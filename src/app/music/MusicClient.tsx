@@ -411,7 +411,7 @@ export default function MusicClient({ children: _children }: { children?: React.
   const [showPlayer, setShowPlayer] = useState(false);
   const [showLyrics, setShowLyrics] = useState(false);
   const [mobileLyricsView, setMobileLyricsView] = useState<'lyrics' | 'vinyl'>('lyrics');
-  const [musicProxyEnabled, setMusicProxyEnabled] = useState(() => {
+  const [, setMusicProxyEnabled] = useState(() => {
     if (typeof window === 'undefined') return true;
     return (window as any).RUNTIME_CONFIG?.MUSIC_PROXY_ENABLED !== false;
   });
@@ -794,10 +794,6 @@ export default function MusicClient({ children: _children }: { children?: React.
   };
 
   // 从 localStorage 恢复播放状态（已废弃，现在统一使用数据库）
-  const restorePlayState = async () => {
-    // 此函数已不再使用，所有状态恢复都在 initializePlayState 中完成
-  };
-
   useEffect(() => {
     setMusicProxyEnabled(getMusicProxyEnabled());
   }, []);
@@ -1473,13 +1469,6 @@ export default function MusicClient({ children: _children }: { children?: React.
     }
   };
 
-  const cycleQuality = () => {
-    const qualities: MusicQuality[] = ['128k', '320k', 'flac', 'flac24bit'];
-    const currentIndex = qualities.indexOf(quality);
-    const nextIndex = (currentIndex + 1) % qualities.length;
-    void handleQualityChange(qualities[nextIndex]);
-  };
-
   // 拖拽调整播放顺序。playlist / playRecords 是下标严格对齐的并行数组，必须同步移动；
   // playlistIndex 是裸下标，重排后要按当前播放歌曲的标识重新定位。
   const handlePlaylistDragEnd = async (event: DragEndEvent) => {
@@ -1983,16 +1972,6 @@ export default function MusicClient({ children: _children }: { children?: React.
       case 'flac': return 'SQ';
       case 'flac24bit': return 'HR';
     }
-  };
-
-  const getSourceLabel = () => {
-    return getSourceDisplayLabel(currentSource, false);
-  };
-
-  const resetAudioEffects = () => {
-    setEqGains([...DEFAULT_EQ_GAINS]); setEqPreset('Flat'); setEqualizerEnabled(false);
-    setLoudnessEnabled(false); setReverbEnabled(false); setReverbMix(12); setReverbPreset('none'); setReverbMainGain(100);
-    setPitchRate(1); setSurroundEnabled(false); setSurroundSpeed(25); setSurroundDistance(5);
   };
 
   const applyEqPreset = (name: string) => {

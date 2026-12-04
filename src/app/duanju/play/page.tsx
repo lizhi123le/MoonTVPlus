@@ -725,20 +725,6 @@ function DuanjuPlayClient() {
     setTime(t);
   }, []);
 
-  const progressKey = useMemo(
-    () =>
-      detail
-        ? buildEpisodeProgressContentKey({
-            doubanId: detail.douban_id,
-            tmdbId: detail.tmdb_id,
-            title: detail.title,
-            year: detail.year,
-            searchType: 'tv',
-          })
-        : null,
-    [detail]
-  );
-
   /* ---------- 1. 拉详情 ---------- */
   useEffect(() => {
     if (!sourceParam || !idParam) {

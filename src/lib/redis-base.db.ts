@@ -10,7 +10,7 @@ import {
   sortMusicV2History,
 } from './music-v2';
 import { RedisAdapter } from './redis-adapter';
-import { Favorite, IStorage, LocalSettingsSyncRecord, Notification, PlayRecord, PushSubscriptionRecord, SetLocalSettingsSyncOptions, SetLocalSettingsSyncResult, SkipConfig } from './types';
+import { Favorite, IStorage, LocalSettingsSyncRecord, PlayRecord, PushSubscriptionRecord, SetLocalSettingsSyncOptions, SetLocalSettingsSyncResult, SkipConfig } from './types';
 import { userInfoCache } from './user-cache';
 import { dispatchNotificationChannels } from './notification-dispatch';
 
@@ -79,11 +79,6 @@ export abstract class BaseRedisStorage implements IStorage {
   // ---------- 播放记录 ----------
   private prHashKey(user: string) {
     return `u:${user}:pr`; // u:username:pr (hash结构)
-  }
-
-  // 旧版播放记录key（用于迁移）
-  private prOldKey(user: string, key: string) {
-    return `u:${user}:pr:${key}`; // u:username:pr:source+id
   }
 
   async getPlayRecord(
@@ -306,11 +301,6 @@ export abstract class BaseRedisStorage implements IStorage {
   // ---------- 收藏 ----------
   private favHashKey(user: string) {
     return `u:${user}:fav`; // u:username:fav (hash结构)
-  }
-
-  // 旧版收藏key（用于迁移）
-  private favOldKey(user: string, key: string) {
-    return `u:${user}:fav:${key}`;
   }
 
   async getFavorite(userName: string, key: string): Promise<Favorite | null> {
@@ -2631,10 +2621,6 @@ export abstract class BaseRedisStorage implements IStorage {
   }
 
   // ---------- 跳过时间（跨来源共享） ----------
-  private skipTimeKey(titleNormalized: string) {
-    return `skip_time:${titleNormalized}`;
-  }
-
   private skipTimesAllKey() {
     return 'skip_times:all';
   }

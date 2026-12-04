@@ -53,26 +53,20 @@ const createNextConfig = (phase) => {
     NEXT_PUBLIC_STORAGE_TYPE: process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage',
   },
 
-  // OpenNext/esbuild 使用 workerd condition 解析依赖。
-  // @libsql/* 等包有 workerd 专用入口（如 web.cjs），Next NFT 默认只追踪 node 入口，
-  // 导致 .open-next 里缺少 web.cjs 并报 Could not resolve "@libsql/isomorphic-ws"。
-  // 声明为 server external 后，OpenNext 会完整拷贝这些包并应用 workerd 导出。
-  // 参见: https://opennext.js.org/cloudflare/howtos/workerd
-  serverExternalPackages: [
-    '@libsql/client',
-    '@libsql/hrana-client',
-    '@libsql/isomorphic-ws',
-    '@libsql/isomorphic-fetch',
-    'libsql',
-  ],
-
+  // 注意：@libsql 相关包只在这里声明一次（5 个包 = 本地与上游的并集）。
+  // 此前还额外写过一个顶层 serverExternalPackages，会造成两个问题：
+  //   1) 后者静默覆盖前者，导致 @libsql/client、libsql 实际没被声明；
+  //   2) Next 14 不认这个顶层字段，每次构建都打印
+  //      「Unrecognized key(s) in object: 'serverExternalPackages'」。
+  // OpenNext 的取值逻辑是 nextConfig.serverExternalPackages ??
+  // experimental.serverComponentsExternalPackages，顶层缺失时会回退到这里，
+  // 因此保留本字段即可同时满足 Next 14 构建与 Cloudflare/OpenNext 打包。
   experimental: {
     // Next.js 14 的 Android 原生 SWC 已停止发布，Termux 使用 WASM 编译器。
     ...(process.platform === 'android' ? { useWasmBinary: true } : {}),
     instrumentationHook: process.env.NODE_ENV === 'production' && !isEdgeBuild,
     optimizePackageImports: optimizedPackageImports,
     webpackBuildWorker: !isEdgeBuild,
-    // Next 14.2 仍可能读取此字段；与 serverExternalPackages 保持一致
     serverComponentsExternalPackages: [
       '@libsql/client',
       '@libsql/hrana-client',
@@ -81,12 +75,6 @@ const createNextConfig = (phase) => {
       'libsql',
     ],
   },
-
-  serverExternalPackages: [
-    '@libsql/isomorphic-ws',
-    '@libsql/hrana-client',
-    '@libsql/isomorphic-fetch',
-  ],
 
   // Uncoment to add domain whitelist
   images: {

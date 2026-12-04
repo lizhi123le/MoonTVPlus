@@ -3,7 +3,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getAuthInfoFromCookie } from '@/lib/auth';
-import { getConfig } from '@/lib/config';
 import { db } from '@/lib/db';
 import { EmbyClient } from '@/lib/emby.client';
 import { clearEmbyCache } from '@/lib/emby-cache';
@@ -36,8 +35,7 @@ export async function POST(request: NextRequest) {
     const username = authInfo.username;
 
     // 获取配置
-    const adminConfig = await getConfig();
-
+    
     // 权限检查
     if (username !== process.env.USERNAME) {
       const userInfo = await db.getUserInfoV2(username);

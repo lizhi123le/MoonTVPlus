@@ -556,17 +556,6 @@ export default function PrivateLibraryPage() {
     };
   }, [sourceType, embyKey, page, selectedView, xiaoyaPath, runtimeConfig, sortBy, sortOrder, openlistCategory]);
 
-  const handleVideoClick = (video: Video) => {
-    // 构建source参数
-    let sourceParam = sourceType;
-    if (sourceType === 'emby' && embyKey && embySourceOptions.length > 1) {
-      sourceParam = `emby:${embyKey}`;
-    }
-
-    // 跳转到播放页面
-    router.push(`/play?source=${sourceParam}&id=${encodeURIComponent(video.id)}`);
-  };
-
   // 使用 Intersection Observer 监听滚动
   useEffect(() => {
     if (!observerTarget.current) {

@@ -59,9 +59,7 @@ import {
   MusicV2PlaylistItem,
   MusicV2PlaylistRecord,
 } from './music-v2';
-import { RedisStorage } from './redis.db';
 import { DanmakuFilterConfig, Favorite, IStorage, LocalSettingsSyncRecord, Notification, PlayRecord, SetLocalSettingsSyncOptions, SetLocalSettingsSyncResult, SkipConfig, MovieRequest } from './types';
-import { UpstashRedisStorage } from './upstash.db';
 
 // No-Op 存储实现（用于 localstorage 模式 - 客户端使用）
 // 在服务端模式下，这些方法不应该被调用

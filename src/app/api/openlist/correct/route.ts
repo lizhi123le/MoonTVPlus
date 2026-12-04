@@ -32,7 +32,6 @@ export async function POST(request: NextRequest) {
     const {
       key,
       tmdbId,
-      doubanId,
       title,
       posterPath,
       releaseDate,

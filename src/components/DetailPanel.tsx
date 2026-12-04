@@ -13,11 +13,10 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { getBangumiSubject, getBangumiSubjectUrl } from '@/lib/bangumi.client';
+import { getBangumiSubjectUrl } from '@/lib/bangumi.client';
 import { appendSpecialSourceParam } from '@/lib/special-source.client';
 import { getTMDBImageUrl } from '@/lib/tmdb.client';
 import { fetchApi, processImageUrl } from '@/lib/utils';
@@ -213,7 +212,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({
   const [originalSource, setOriginalSource] = useState<
     'douban' | 'bangumi' | 'cms' | 'tmdb'
   >('tmdb');
-  const [isUsingTmdb, setIsUsingTmdb] = useState(false);
+  const [isUsingTmdb] = useState(false);
   const [originalDetailData, setOriginalDetailData] =
     useState<DetailData | null>(null);
 

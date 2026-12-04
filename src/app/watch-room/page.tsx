@@ -197,7 +197,7 @@ function WatchRoomPageContent() {
 
     setJoinLoading(true);
     try {
-      const result = await joinRoom({
+      await joinRoom({
         roomId: targetRoomId,
         password: joinForm.password.trim() || undefined,
         userName: currentUsername,

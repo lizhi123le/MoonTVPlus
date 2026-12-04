@@ -1,7 +1,6 @@
 'use client';
 
 import { AlertCircle, CheckCircle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useEffect,useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -34,7 +33,6 @@ interface MovieRequest {
 }
 
 export default function MovieRequestPage() {
-  const router = useRouter();
   const [searchKeyword, setSearchKeyword] = useState('');
   const [searchResults, setSearchResults] = useState<TMDBResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);

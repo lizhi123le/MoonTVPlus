@@ -75,7 +75,6 @@ export default function BannerCarousel({
     useState<HomeBannerHeightScale>('1'); // 轮播图高度倍率
   const [isMobileView, setIsMobileView] = useState(false);
   const [mobileTitleFontSize, setMobileTitleFontSize] = useState(30);
-  const videoRef = useRef<HTMLVideoElement>(null); // 视频元素引用
   const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map()); // 所有视频元素的引用
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleTextRef = useRef<HTMLSpanElement>(null);

@@ -669,39 +669,6 @@ async function submitSaveTask(
   return data?.data?.task_id ? String(data.data.task_id) : undefined;
 }
 
-async function _pollTask(cookie: string, ut: string, taskId: string) {
-  for (let i = 0; i < 25; i += 1) {
-    const query = new URLSearchParams({
-      task_id: taskId,
-      retry_index: String(i),
-    });
-    const response = await ucFetch(
-      buildApiUrl(UC_SHARE_API_BASE, '/task', ut, query.toString()),
-      {
-        method: 'GET',
-        headers: getHeaders(cookie),
-        cache: 'no-store',
-      },
-      cookie
-    );
-    const data = await parseJson(response);
-    ensureOk(data, '查询 UC 任务状态失败');
-    const task = data?.data || {};
-    if (
-      task?.status === 2 ||
-      task?.status === 'finished' ||
-      task?.status === 'success' ||
-      task?.finished_at
-    )
-      return;
-    if (task?.status === -1 || task?.status === 'failed' || task?.err_code) {
-      throw new Error(task?.message || task?.err_msg || 'UC 任务执行失败');
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-  }
-  throw new Error('UC 任务处理超时');
-}
-
 export async function ensureUCPlayFolder(
   cookie: string,
   playTempSavePath: string,

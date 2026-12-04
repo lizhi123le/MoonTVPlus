@@ -17,7 +17,6 @@ import { DatabaseAdapter, D1PreparedStatement, D1Result } from './d1-adapter';
  * 使用 @vercel/postgres 包装为 D1 兼容接口
  */
 export class PostgresAdapter implements DatabaseAdapter {
-  private queryParams: { query: string; values: any[] } | null = null;
 
   prepare(query: string): D1PreparedStatement {
     return new PostgresPreparedStatement(query);
@@ -44,7 +43,6 @@ export class PostgresAdapter implements DatabaseAdapter {
  */
 class PostgresPreparedStatement implements D1PreparedStatement {
   private params: any[] = [];
-  private paramIndex = 1;
 
   constructor(private query: string) {}
 
@@ -65,11 +63,6 @@ class PostgresPreparedStatement implements D1PreparedStatement {
    * 将 SQL 查询中的表名和列名转换为双引号包裹（Postgres 要求）
    * 注意：需要排除已经有引号的内容
    */
-  private quoteIdentifiers(query: string): string {
-    // 这个方法主要用于处理列值，表名在 schema 中已经创建好
-    return query;
-  }
-
   /**
    * 执行查询并返回第一行
    */

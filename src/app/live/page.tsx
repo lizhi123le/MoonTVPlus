@@ -3,7 +3,6 @@
 'use client';
 
 import {
-  AlertCircle,
   ChevronDown,
   ChevronUp,
   Download,
@@ -16,7 +15,6 @@ import {
   RefreshCw,
   Tv,
   Wand2,
-  X,
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -2350,7 +2348,6 @@ function LivePageClient() {
         // 代理失败时降级到原始地址
         const originalUrl = videoUrl;
         const isProxyUrl = targetUrl !== originalUrl; // 所有类型都使用代理
-        const hasTriedFallback = false;
 
         // 代理超时警告（不切换URL，避免暂停）
         let proxyTimeout: NodeJS.Timeout | null = null;

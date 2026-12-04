@@ -12,7 +12,6 @@ import { screenShareQualityOptions, type ScreenShareQualityPreset, useScreenShar
 const NEW_TAB_KEY_PREFIX = 'watch_room_screen_home_opened_';
 const WATCH_ROOM_NO_CONNECT_KEY = 'watch_room_no_connect';
 const WATCH_ROOM_NO_CONNECT_TIMESTAMP_KEY = 'watch_room_no_connect_timestamp';
-const WATCH_ROOM_NO_CONNECT_TTL_MS = 10 * 60 * 1000;
 const SCREEN_SHARE_QUALITY_KEY = 'watch_room_screen_quality';
 
 function getScreenShareHostSupportError() {

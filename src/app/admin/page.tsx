@@ -62,7 +62,6 @@ import {
 } from 'lucide-react';
 import { GripVertical } from 'lucide-react';
 import {
-  Fragment,
   memo,
   Suspense,
   useCallback,
@@ -786,7 +785,7 @@ const UserConfig = ({
         });
 
         if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
+          const data = await readJsonResponse(res, '管理接口').catch(() => ({}));
           throw new Error(data.error || `操作失败: ${res.status}`);
         }
 
@@ -899,7 +898,7 @@ const UserConfig = ({
         });
 
         if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
+          const data = await readJsonResponse(res, '管理接口').catch(() => ({}));
           throw new Error(data.error || `操作失败: ${res.status}`);
         }
 
@@ -1006,11 +1005,11 @@ const UserConfig = ({
       });
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
+        const data = await readJsonResponse(res, '管理接口').catch(() => ({}));
         throw new Error(data.error || `获取设备失败: ${res.status}`);
       }
 
-      const data = await res.json();
+      const data = await readJsonResponse(res, '管理接口');
       setUserDevices(Array.isArray(data.devices) ? data.devices : []);
     } catch (err) {
       showError(err instanceof Error ? err.message : '获取设备失败', showAlert);
@@ -1036,7 +1035,7 @@ const UserConfig = ({
       });
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
+        const data = await readJsonResponse(res, '管理接口').catch(() => ({}));
         throw new Error(data.error || `登出设备失败: ${res.status}`);
       }
 
@@ -1143,7 +1142,7 @@ const UserConfig = ({
         });
 
         if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
+          const data = await readJsonResponse(res, '管理接口').catch(() => ({}));
           throw new Error(data.error || `操作失败: ${res.status}`);
         }
 
@@ -1192,7 +1191,7 @@ const UserConfig = ({
         });
 
         if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
+          const data = await readJsonResponse(res, '管理接口').catch(() => ({}));
           throw new Error(data.error || `操作失败: ${res.status}`);
         }
 
@@ -1235,7 +1234,7 @@ const UserConfig = ({
       });
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
+        const data = await readJsonResponse(res, '管理接口').catch(() => ({}));
         throw new Error(data.error || `操作失败: ${res.status}`);
       }
 
@@ -1321,7 +1320,7 @@ const UserConfig = ({
                             );
 
                             if (!response.ok) {
-                              const errorData = await response.json();
+                              const errorData = await readJsonResponse(response, '管理接口');
                               throw new Error(errorData.error || '迁移失败');
                             }
 
@@ -3661,7 +3660,7 @@ const OpenListConfigComponent = ({
       }`;
       const response = await fetchApi(url);
       if (response.ok) {
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         setVideos(data.list || []);
       }
     } catch (error) {
@@ -3745,7 +3744,7 @@ const OpenListConfigComponent = ({
         });
 
         if (!response.ok) {
-          const data = await response.json();
+          const data = await readJsonResponse(response, '管理接口');
           throw new Error(data.error || '保存失败');
         }
 
@@ -3772,11 +3771,11 @@ const OpenListConfigComponent = ({
       });
 
       if (!response.ok) {
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         throw new Error(data.error || '刷新失败');
       }
 
-      const result = await response.json();
+      const result = await readJsonResponse(response, '管理接口');
       const taskId = result.taskId;
 
       if (!taskId) {
@@ -3795,7 +3794,7 @@ const OpenListConfigComponent = ({
             throw new Error('获取进度失败');
           }
 
-          const progressData = await progressResponse.json();
+          const progressData = await readJsonResponse(progressResponse, '管理接口');
           const task = progressData.task;
 
           if (task.status === 'running') {
@@ -3844,7 +3843,7 @@ const OpenListConfigComponent = ({
       });
 
       if (!response.ok) {
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         throw new Error(data.error || '刷新失败');
       }
 
@@ -3871,7 +3870,7 @@ const OpenListConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
 
         if (response.ok && data.success) {
           showSuccess('连接成功', showAlert);
@@ -3914,7 +3913,7 @@ const OpenListConfigComponent = ({
         }),
       });
 
-      const data = await response.json();
+      const data = await readJsonResponse(response, '管理接口');
 
       if (response.ok && data.success) {
         showSuccess(`「${name}」连接成功`, showAlert);
@@ -3951,7 +3950,7 @@ const OpenListConfigComponent = ({
           });
 
           if (!response.ok) {
-            const data = await response.json();
+            const data = await readJsonResponse(response, '管理接口');
             throw new Error(data.error || '删除失败');
           }
 
@@ -5229,7 +5228,7 @@ const NetDiskConfigComponent = ({
         }),
       });
 
-      const data = await response.json();
+      const data = await readJsonResponse(response, '管理接口');
       if (!response.ok) {
         throw new Error(data.error || '保存失败');
       }
@@ -5254,7 +5253,7 @@ const NetDiskConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok) {
           throw new Error(data.error || '校验失败');
         }
@@ -5285,7 +5284,7 @@ const NetDiskConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok) {
           throw new Error(data.error || '校验失败');
         }
@@ -5316,7 +5315,7 @@ const NetDiskConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok) {
           throw new Error(data.error || '校验失败');
         }
@@ -5348,7 +5347,7 @@ const NetDiskConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok) {
           throw new Error(data.error || '校验失败');
         }
@@ -5380,7 +5379,7 @@ const NetDiskConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok) {
           throw new Error(data.error || '校验失败');
         }
@@ -5413,7 +5412,7 @@ const NetDiskConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok) {
           throw new Error(data.error || '校验失败');
         }
@@ -5444,7 +5443,7 @@ const NetDiskConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok) {
           throw new Error(data.error || '校验失败');
         }
@@ -6299,7 +6298,7 @@ const EmbyConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
 
         if (data.success) {
           showSuccess(data.message || 'Emby 连接测试成功', showAlert);
@@ -6327,7 +6326,7 @@ const EmbyConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
 
         if (data.success) {
           showSuccess(data.message || '缓存清除成功', showAlert);
@@ -6349,7 +6348,7 @@ const EmbyConfigComponent = ({
       try {
         const response = await fetchApi('/api/admin/emby/export');
         if (!response.ok) {
-          const data = await response.json();
+          const data = await readJsonResponse(response, '管理接口');
           showError(data.error || '导出失败', showAlert);
           return;
         }
@@ -6390,7 +6389,7 @@ const EmbyConfigComponent = ({
             body: JSON.stringify({ data }),
           });
 
-          const result = await response.json();
+          const result = await readJsonResponse(response, '管理接口');
 
           if (result.success) {
             showSuccess('导入成功', showAlert);
@@ -7321,7 +7320,7 @@ const VideoSourceConfig = ({
   }, [sources]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingSource, setEditingSource] = useState<DataSource | null>(null);
-  const [orderChanged, setOrderChanged] = useState(false);
+  const [, setOrderChanged] = useState(false);
   const [newSource, setNewSource] = useState<DataSource>({
     name: '',
     key: '',
@@ -7517,12 +7516,12 @@ const VideoSourceConfig = ({
         });
 
         if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
+          const data = await readJsonResponse(resp, '管理接口').catch(() => ({}));
           throw new Error(data.error || `操作失败: ${resp.status}`);
         }
 
         // 获取响应数据
-        const data = await resp.json();
+        const data = await readJsonResponse(resp, '管理接口');
 
         // 如果后端返回了最新的配置，直接使用它更新状态，避免 KV 延迟带来的状态回跳
         if (data.config) {
@@ -7664,27 +7663,6 @@ const VideoSourceConfig = ({
     }
 
     await doSaveSpecialSources();
-  };
-
-  const handleUpdateWeight = (key: string, weight: number) => {
-    saveScrollPosition();
-    // 标记保护
-    staleProtectionRef.current[`weight_${key}`] = Date.now();
-    // 先乐观更新本地状态
-    setSources((prev) =>
-      prev.map((s) => (s.key === key ? { ...s, weight } : s))
-    );
-
-    // 调用API更新
-    withLoading(`updateWeight_${key}`, () =>
-      callSourceApi({
-        action: 'update_weight',
-        key,
-        weight,
-      })
-    ).catch(() => {
-      // 失败时这里其实比较难回滚，因为不知道旧权重，但 refreshConfig 会最终同步
-    });
   };
 
   const handleAddSource = () => {
@@ -9412,7 +9390,7 @@ const CategoryConfig = ({
       });
 
       if (!resp.ok) {
-        const data = await resp.json().catch(() => ({}));
+        const data = await readJsonResponse(resp, '管理接口').catch(() => ({}));
         throw new Error(data.error || `操作失败: ${resp.status}`);
       }
 
@@ -9805,7 +9783,7 @@ const VideoSourceScriptLab = () => {
       const response = await fetchApi('/api/admin/source-script', {
         cache: 'no-store',
       });
-      const data = await response.json().catch(() => ({}));
+      const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
       if (!response.ok) {
         throw new Error(data.error || '加载脚本失败');
       }
@@ -9904,7 +9882,7 @@ const VideoSourceScriptLab = () => {
           }),
         });
 
-        const data = await response.json().catch(() => ({}));
+        const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
         if (!response.ok) {
           throw new Error(data.error || '导入失败');
         }
@@ -9939,7 +9917,7 @@ const VideoSourceScriptLab = () => {
           enabled: editor.enabled,
         }),
       });
-      const data = await response.json().catch(() => ({}));
+      const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
       if (!response.ok) {
         throw new Error(data.error || '保存失败');
       }
@@ -9973,7 +9951,7 @@ const VideoSourceScriptLab = () => {
               id: editor.id,
             }),
           });
-          const data = await response.json().catch(() => ({}));
+          const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
           if (!response.ok) {
             throw new Error(data.error || '删除失败');
           }
@@ -9999,7 +9977,7 @@ const VideoSourceScriptLab = () => {
           id,
         }),
       });
-      const data = await response.json().catch(() => ({}));
+      const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
       if (!response.ok) {
         throw new Error(data.error || '更新失败');
       }
@@ -10031,7 +10009,7 @@ const VideoSourceScriptLab = () => {
           payload,
         }),
       });
-      const data = await response.json().catch(() => ({}));
+      const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
       setTestOutput(JSON.stringify(data, null, 2));
       if (!response.ok) {
         throw new Error(data.error || data.message || '测试失败');
@@ -10380,11 +10358,11 @@ const ConfigFileComponent = ({
         });
 
         if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
+          const data = await readJsonResponse(resp, '管理接口').catch(() => ({}));
           throw new Error(data.error || `拉取失败: ${resp.status}`);
         }
 
-        const data = await resp.json();
+        const data = await readJsonResponse(resp, '管理接口');
         if (data.configContent) {
           setConfigContent(data.configContent);
           // 更新本地配置的最后检查时间
@@ -10504,7 +10482,7 @@ const ConfigFileComponent = ({
         });
 
         if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
+          const data = await readJsonResponse(resp, '管理接口').catch(() => ({}));
           throw new Error(data.error || `保存失败: ${resp.status}`);
         }
 
@@ -10888,7 +10866,7 @@ const ThemeConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
 
         if (!response.ok) {
           throw new Error(data.error || '保存失败');
@@ -12111,7 +12089,7 @@ const SiteConfigComponent = ({
         });
 
         if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
+          const data = await readJsonResponse(resp, '管理接口').catch(() => ({}));
           throw new Error(data.error || `保存失败: ${resp.status}`);
         }
 
@@ -13826,7 +13804,7 @@ const RegistrationConfigComponent = ({
         });
 
         if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
+          const data = await readJsonResponse(resp, '管理接口').catch(() => ({}));
           throw new Error(data.error || `保存失败: ${resp.status}`);
         }
 
@@ -14256,11 +14234,11 @@ const RegistrationConfigComponent = ({
                       });
 
                       if (!res.ok) {
-                        const data = await res.json().catch(() => ({}));
+                        const data = await readJsonResponse(res, '管理接口').catch(() => ({}));
                         throw new Error(data.error || '获取配置失败');
                       }
 
-                      const data = await res.json();
+                      const data = await readJsonResponse(res, '管理接口');
                       setRegistrationSettings((prev) => ({
                         ...prev,
                         OIDCAuthorizationEndpoint:
@@ -14741,7 +14719,7 @@ const CustomAdFilterConfig = ({
         });
 
         if (!response.ok) {
-          const errorData = await response.json();
+          const errorData = await readJsonResponse(response, '管理接口');
           throw new Error(errorData.error || '保存配置失败');
         }
 
@@ -14945,7 +14923,7 @@ const SuwayomiConfigComponent = ({
         });
 
         if (!response.ok) {
-          const data = await response.json();
+          const data = await readJsonResponse(response, '管理接口');
           throw new Error(data.error || '保存失败');
         }
 
@@ -14976,7 +14954,7 @@ const SuwayomiConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok || !data.success) {
           throw new Error(data.message || data.error || '测试连接失败');
         }
@@ -15376,7 +15354,7 @@ const OPDSConfigComponent = ({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...config, OPDSConfig: buildConfig() }),
         });
-        const data = await response.json().catch(() => ({}));
+        const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
         if (!response.ok) throw new Error(data.error || '保存失败');
         showSuccess('电子书源配置已保存', showAlert);
         await refreshConfig();
@@ -15406,7 +15384,7 @@ const OPDSConfigComponent = ({
             Sources: [source],
           }),
         });
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok || !data.success)
           throw new Error(data.message || data.error || '测试连接失败');
         const result = Array.isArray(data.results) ? data.results[0] : null;
@@ -15439,7 +15417,7 @@ const OPDSConfigComponent = ({
             url: legadoSubscriptionUrl,
           }),
         });
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok || !data.success)
           throw new Error(data.error || '导入 Legado 订阅失败');
         setLegadoSubscriptionName('');
@@ -15463,7 +15441,7 @@ const OPDSConfigComponent = ({
     await withLoading(`refreshLegadoSubscription-${id}`, async () => {
       try {
         const response = await fetchApi(`/api/admin/legado-subscriptions/${encodeURIComponent(id)}/refresh`, { method: 'POST' });
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok || !data.success)
           throw new Error(data.error || '刷新 Legado 订阅失败');
         showSuccess(
@@ -15485,7 +15463,7 @@ const OPDSConfigComponent = ({
     await withLoading(`deleteLegadoSubscription-${id}`, async () => {
       try {
         const response = await fetchApi(`/api/admin/legado-subscriptions/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok || !data.success)
           throw new Error(data.error || '删除 Legado 订阅失败');
         showSuccess('Legado 订阅已删除', showAlert);
@@ -16000,7 +15978,7 @@ const XiaoyaConfigComponent = ({
         });
 
         if (!response.ok) {
-          const data = await response.json();
+          const data = await readJsonResponse(response, '管理接口');
           throw new Error(data.error || '保存失败');
         }
 
@@ -16031,7 +16009,7 @@ const XiaoyaConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (data.success) {
           showSuccess('连接成功', showAlert);
         } else {
@@ -16262,7 +16240,7 @@ const TelegramConfigComponent = ({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'save', config: buildConfig() }),
         });
-        const data = await response.json().catch(() => ({}));
+        const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
         if (!response.ok) throw new Error(data.error || '保存失败');
         showSuccess('Telegram 配置保存成功', showAlert);
         await refreshConfig();
@@ -16296,7 +16274,7 @@ const TelegramConfigComponent = ({
             origin: window.location.origin,
           }),
         });
-        const data = await response.json().catch(() => ({}));
+        const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
         if (!response.ok) {
           const telegramDetail = data.telegram
             ? `（HTTP ${data.telegram.status || '-'}，响应：${data.telegram.body || data.telegram.statusText || '-'}）`
@@ -16324,7 +16302,7 @@ const TelegramConfigComponent = ({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'test', config: buildConfig(), testChatId: testChatId.trim() }),
         });
-        const data = await response.json().catch(() => ({}));
+        const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
         if (!response.ok) throw new Error(data.error || '发送失败');
         showSuccess('测试消息发送成功', showAlert);
       } catch (error) {
@@ -16527,7 +16505,7 @@ const EmailConfigComponent = ({
         });
 
         if (!response.ok) {
-          const data = await response.json();
+          const data = await readJsonResponse(response, '管理接口');
           throw new Error(data.error || '保存失败');
         }
 
@@ -16584,7 +16562,7 @@ const EmailConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (data.success) {
           showSuccess('测试邮件发送成功，请检查收件箱', showAlert);
         } else {
@@ -16890,7 +16868,7 @@ const MovieRequestsComponent = ({
   const loadCounts = async () => {
     try {
       const response = await fetchApi('/api/movie-requests');
-      const data = await response.json();
+      const data = await readJsonResponse(response, '管理接口');
       const allRequests = data.requests || [];
       setPendingCount(
         allRequests.filter((r: any) => r.status === 'pending').length
@@ -16909,7 +16887,7 @@ const MovieRequestsComponent = ({
       const response = await fetchApi(
         `/api/movie-requests?status=${filter}&detail=true`
       );
-      const data = await response.json();
+      const data = await readJsonResponse(response, '管理接口');
       setRequests(data.requests || []);
     } catch (error) {
       console.error('加载求片列表失败:', error);
@@ -17304,7 +17282,7 @@ const AIConfigComponent = ({
         });
 
         if (!response.ok) {
-          const data = await response.json();
+          const data = await readJsonResponse(response, '管理接口');
           throw new Error(data.error || '保存失败');
         }
 
@@ -18080,7 +18058,7 @@ const MusicConfigComponent = ({
           }),
         });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         if (!response.ok) {
           throw new Error(data.error || '保存失败');
         }
@@ -18400,11 +18378,11 @@ const LiveSourceConfig = ({
         });
 
         if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
+          const data = await readJsonResponse(resp, '管理接口').catch(() => ({}));
           throw new Error(data.error || `操作失败: ${resp.status}`);
         }
 
-        const data = await resp.json();
+        const data = await readJsonResponse(resp, '管理接口');
 
         // 成功后刷新配置
         if (data.config) {
@@ -18485,7 +18463,7 @@ const LiveSourceConfig = ({
       });
 
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
+        const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
         throw new Error(data.error || `保存失败: ${response.status}`);
       }
 
@@ -18513,12 +18491,12 @@ const LiveSourceConfig = ({
         });
 
         if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
+          const data = await readJsonResponse(response, '管理接口').catch(() => ({}));
           throw new Error(data.error || `刷新失败: ${response.status}`);
         }
 
         // 刷新成功后重新获取配置
-        const data = await response.json();
+        const data = await readJsonResponse(response, '管理接口');
         await refreshConfig();
         showAlert({
           type: 'success',
@@ -19148,7 +19126,7 @@ const WebLiveConfig = ({
           body: JSON.stringify(body),
         });
         if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
+          const data = await readJsonResponse(resp, '管理接口').catch(() => ({}));
           throw new Error(data.error || `操作失败: ${resp.status}`);
         }
         await refreshConfig();
@@ -19752,7 +19730,7 @@ function AdminPageClient() {
         }
         const response = await fetchApi(`/api/admin/users?${params.toString()}`);
         if (response.ok) {
-          const data = await response.json();
+          const data = await readJsonResponse(response, '管理接口');
           setUsersV2(data.users);
           setUserTotalPages(data.totalPages || 1);
           setUserTotal(data.total || 0);

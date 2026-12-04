@@ -86,7 +86,7 @@ function SearchPageClient() {
   const pansouCloudFilterButtonRef = useRef<HTMLButtonElement | null>(null);
   const pansouCloudFilterDropdownRef = useRef<HTMLDivElement | null>(null);
   // 用户权限
-  const [userRole, setUserRole] = useState<'owner' | 'admin' | 'user' | null>(
+  const [, setUserRole] = useState<'owner' | 'admin' | 'user' | null>(
     null
   );
   const [netdiskSearchEnabled, setNetdiskSearchEnabled] = useState(false);

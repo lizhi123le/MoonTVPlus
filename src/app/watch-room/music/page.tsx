@@ -514,7 +514,6 @@ export default function WatchRoomMusicPage() {
   const themeRootClass = isDark ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-900';
   const showCoverPanel = mobilePanel === 'cover';
   const showLyricsPanel = mobilePanel === 'lyrics';
-  const isPlaying = Boolean(state?.isPlaying);
   const lyricActiveClass = isDark
     ? 'scale-105 text-lg font-bold text-emerald-300 md:text-2xl'
     : 'scale-105 text-lg font-bold text-emerald-600 md:text-2xl';

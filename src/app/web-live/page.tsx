@@ -11,7 +11,6 @@ import LoadingStyle, {
   type LoadingStep,
 } from '@/components/LoadingStyle';
 import PageLayout from '@/components/PageLayout';
-import { useWatchRoomContextSafe } from '@/components/WatchRoomProvider';
 
 let Artplayer: any = null;
 let Hls: any = null;
