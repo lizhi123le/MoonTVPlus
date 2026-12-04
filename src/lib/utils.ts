@@ -266,6 +266,19 @@ function describeEndpoint(response: Response, context: string): string {
   return `${context} 返回 ${host ? `${host} ` : ''}${statusText}`;
 }
 
+/** 构造「拿到 HTML 而不是 JSON」的可读原因，供 readErrorDetail / readJsonResponse 共用 */
+function describeHtmlFailure(
+  response: Response,
+  context: string,
+  body: string
+): string {
+  return (
+    `接口返回 HTML（域名/部署异常）：${describeEndpoint(response, context)}（text/html）。` +
+    `常见原因：该域名未同步部署、缺少 PASSWORD 等环境变量被重定向到 /warning、或命中静态站首页兜底。` +
+    (body ? ` 响应片段：${previewBody(body)}` : '')
+  );
+}
+
 /**
  * 读取「失败响应」的可读描述。
  *
@@ -279,18 +292,13 @@ export async function readErrorDetail(
   context: string
 ): Promise<string> {
   const text = await response.text().catch(() => '');
-  const endpoint = describeEndpoint(response, context);
 
   if (isHtmlResponse(response)) {
-    return (
-      `接口返回 HTML（域名/部署异常）：${endpoint}（text/html）。` +
-      `常见原因：该域名未同步部署、缺少 PASSWORD 等环境变量被重定向到 /warning、或命中静态站首页兜底。` +
-      (text ? ` 响应片段：${previewBody(text)}` : '')
-    );
+    return describeHtmlFailure(response, context, text);
   }
 
   if (!text.trim()) {
-    return `${endpoint}，无响应体内容`;
+    return `${describeEndpoint(response, context)}，无响应体内容`;
   }
 
   try {
@@ -322,27 +330,28 @@ export async function readJsonResponse<T = any>(
   response: Response,
   context: string
 ): Promise<T> {
-  const endpoint = describeEndpoint(response, context);
-
   if (isHtmlResponse(response)) {
     const body = await response.text().catch(() => '');
     throw new Error(
-      `接口返回 HTML（域名/部署异常）：${endpoint}（text/html），无法按 JSON 解析。` +
-        `常见原因：该域名未同步部署、缺少 PASSWORD 等环境变量被重定向到 /warning、或命中静态站首页兜底。` +
-        (body ? ` 响应片段：${previewBody(body)}` : '')
+      `${describeHtmlFailure(response, context, body)} 无法按 JSON 解析。`
     );
   }
 
   const text = await response.text();
   if (!text.trim()) {
-    throw new Error(`接口返回空响应：${endpoint}，无响应体可解析。`);
+    throw new Error(
+      `接口返回空响应：${describeEndpoint(response, context)}，无响应体可解析。`
+    );
   }
 
   try {
     return JSON.parse(text) as T;
   } catch {
     throw new Error(
-      `接口返回了非 JSON 内容：${endpoint}。响应片段：${previewBody(text)}`
+      `接口返回了非 JSON 内容：${describeEndpoint(
+        response,
+        context
+      )}。响应片段：${previewBody(text)}`
     );
   }
 }
