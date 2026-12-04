@@ -267,16 +267,17 @@ function describeEndpoint(response: Response, context: string): string {
 }
 
 /**
- * 判断 HTML 响应是否来自 Cloudflare 边缘的错误/拦截页。
- * 典型特征：标题 "Attention Required! | Cloudflare"、"Error 1020"、
- * 正文含 "Cloudflare Ray ID"，且 server 头为 cloudflare。
+ * 判断 HTML 响应是否来自 Cloudflare 边缘的拦截页。
+ * 典型特征：标题 "Attention Required! | Cloudflare"、正文含 "Cloudflare Ray ID" 或 cf-error-details。
+ * 兜底判断用 server: cloudflare + 403 —— CF 的 Error 1020/1010 都是以 403 + HTML 返回的。
+ * 注意不能用 status === 1020 判断：Response.status 只允许 200~599。
  */
 function isCloudflareBlockPage(response: Response, body: string): boolean {
   const head = body.slice(0, 4000);
   if (/Attention Required! \| Cloudflare/i.test(head)) return true;
   if (/CF-ERROR|cf-error-details|Cloudflare Ray ID/i.test(head)) return true;
-  const server = (response.headers?.get?.('server') || '').toLowerCase();
-  return server.includes('cloudflare') && (response.status === 403 || response.status === 1020);
+  const server = (response.headers.get('server') || '').toLowerCase();
+  return server.includes('cloudflare') && response.status === 403;
 }
 
 /** 构造「拿到 HTML 而不是 JSON」的可读原因，供 readErrorDetail / readJsonResponse 共用 */
