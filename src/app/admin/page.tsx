@@ -89,7 +89,7 @@ import {
 import { MAIN_SOURCE_NAME } from '@/lib/openlist-sources';
 import { saveLocalSourceOrder } from '@/lib/source-order-local';
 import { isTVBoxBridgeSource } from '@/lib/tvbox-bridge.shared';
-import { fetchApi } from '@/lib/utils';
+import { fetchApi, readErrorDetail, readJsonResponse } from '@/lib/utils';
 import { getWebSearchProvider } from '@/lib/web-search-config';
 import { useBangumiProxyScript } from '@/hooks/useBangumiProxyScript';
 
@@ -19683,15 +19683,29 @@ function AdminPageClient() {
       const response = await fetchApi(`/api/admin/config`);
 
       if (!response.ok) {
-        const data = (await response.json()) as any;
-        throw new Error(`获取配置失败: ${data.error}`);
+        // 失败响应可能是 JSON、纯文本（middleware 的 Unauthorized）或 HTML（域名/部署异常），
+        // 统一读出可读原因，避免直接 json() 抛出 "Unexpected token '<'"。
+        const detail = await readErrorDetail(response, 'GET /api/admin/config');
+        throw new Error(`获取配置失败: ${detail}`);
       }
 
-      const data = (await response.json()) as AdminConfigResult;
+      const data = await readJsonResponse<AdminConfigResult>(
+        response,
+        'GET /api/admin/config'
+      );
       setConfig(data.Config);
       setRole(data.Role);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '获取配置失败';
+      const rawMsg = err instanceof Error ? err.message : '获取配置失败';
+      // 网络层失败（服务未启动、域名不可达、证书或反向代理异常）单独给出提示
+      const isNetworkError =
+        err instanceof TypeError ||
+        /failed to fetch|networkerror|load failed|network request failed/i.test(
+          rawMsg
+        );
+      const msg = isNetworkError
+        ? `无法连接接口（GET /api/admin/config 请求未能完成）：请确认服务已启动、访问域名可达，并检查反向代理与证书配置。原始错误：${rawMsg}`
+        : rawMsg;
       // 只在首次加载时设置错误状态，避免弹窗 and 错误页面同时显示
       if (showLoading) {
         setError(msg);
@@ -19869,7 +19883,12 @@ function AdminPageClient() {
   }
 
   if (error) {
-    // 显示无权限提示页面
+    // 失败原因分两类：真正的登录/权限问题，与域名/部署/网络导致的接口异常。
+    // 标题按原因区分，避免把网络故障也显示成「无权限访问」而误导排查方向。
+    const isAuthError =
+      /\b(401|403)\b|unauthorized|无权限|权限不足|你是管理员吗|重新登录|token|登录/i.test(
+        error
+      );
     return (
       <PageLayout activePath='/admin'>
         <div className='min-h-screen flex items-center justify-center px-4'>
@@ -19881,7 +19900,7 @@ function AdminPageClient() {
                 </div>
               </div>
               <h2 className='text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4'>
-                无权限访问
+                {isAuthError ? '无权限访问' : '管理面板加载失败'}
               </h2>
               <p className='text-gray-600 dark:text-gray-400 mb-6'>{error}</p>
               <div className='space-y-3'>

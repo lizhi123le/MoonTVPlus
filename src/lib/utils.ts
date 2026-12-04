@@ -138,10 +138,38 @@ export function getProxyDomain(): string {
 }
 
 /**
+ * 必须走同源的 API 前缀：多域名随机化只服务于播放/图片等代理场景。
+ * 管理与认证类接口跨域没有收益；备用域名不可达、未同步部署或缺少环境变量时
+ * 会返回 HTML 错误页（首页兜底 / 5xx / 302 到 /warning），前端解析 JSON 便报
+ * "Unexpected token '<'"，管理面板则显示成「无权限访问」。
+ */
+const SAME_ORIGIN_API_PREFIXES = [
+  '/api/admin/',
+  '/api/login',
+  '/api/logout',
+  '/api/auth/',
+  '/api/register',
+];
+
+/** 判断某个 API 路径是否必须强制走同源（不参与多域名随机化） */
+export function isSameOriginApiPath(path: string): boolean {
+  if (!path) return false;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return SAME_ORIGIN_API_PREFIXES.some((prefix) =>
+    normalizedPath.startsWith(prefix)
+  );
+}
+
+/**
  * 获取随机代理 API 地址
  */
 export function getApiUrl(path: string): string {
   if (!path || path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+
+  // 管理/认证接口始终同源，避免被随机路由到不可达或非同一部署的域名
+  if (isSameOriginApiPath(path)) {
     return path;
   }
 
@@ -200,6 +228,123 @@ export async function fetchApi(input: string | Request, init?: RequestInit): Pro
   }
 
   return fetch(url, requestInit);
+}
+
+/**
+ * 判断响应体是不是 HTML（而不是预期的 JSON）。
+ * 典型来源：静态托管的首页兜底、平台 5xx 错误页、middleware 302 到 /warning 后跟随后得到的页面。
+ * 注意 SPA 兜底常返回 200 + HTML，所以不能只看 response.ok。
+ */
+export function isHtmlResponse(response: Response): boolean {
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) return true;
+  // 少数网关不返回 content-type，此时按状态码保守判断
+  if (!contentType && response.status >= 500) return true;
+  return false;
+}
+
+/** 从响应里取一段用于报错的片段（去掉多余空白，限制长度） */
+function previewBody(text: string, maxLength = 120): string {
+  const compact = text.replace(/\s+/g, ' ').trim();
+  return compact.length > maxLength
+    ? `${compact.slice(0, maxLength)}…`
+    : compact;
+}
+
+/** 拼装报错用的 "host + HTTP 状态" 前缀 */
+function describeEndpoint(response: Response, context: string): string {
+  const statusText = `HTTP ${response.status}${
+    response.statusText ? ` ${response.statusText}` : ''
+  }`;
+  const url = response.url || '';
+  let host = '';
+  try {
+    host = url.startsWith('http') ? new URL(url).host : '';
+  } catch {
+    host = '';
+  }
+  return `${context} 返回 ${host ? `${host} ` : ''}${statusText}`;
+}
+
+/**
+ * 读取「失败响应」的可读描述。
+ *
+ * 失败响应未必是 JSON，常见三种形态都要兼容：
+ * - JSON：服务端主动返回 `{ error: '...' }`
+ * - 纯文本：middleware 直接返回的 `Unauthorized` / `Access token expired`
+ * - HTML：网关错误页、静态站首页兜底、被 302 到 /warning 后跟随后得到的页面
+ */
+export async function readErrorDetail(
+  response: Response,
+  context: string
+): Promise<string> {
+  const text = await response.text().catch(() => '');
+  const endpoint = describeEndpoint(response, context);
+
+  if (isHtmlResponse(response)) {
+    return (
+      `接口返回 HTML（域名/部署异常）：${endpoint}（text/html）。` +
+      `常见原因：该域名未同步部署、缺少 PASSWORD 等环境变量被重定向到 /warning、或命中静态站首页兜底。` +
+      (text ? ` 响应片段：${previewBody(text)}` : '')
+    );
+  }
+
+  if (!text.trim()) {
+    return `${endpoint}，无响应体内容`;
+  }
+
+  try {
+    const data = JSON.parse(text) as { error?: unknown; message?: unknown };
+    if (typeof data?.error === 'string' && data.error.trim()) {
+      return data.error.trim();
+    }
+    if (typeof data?.message === 'string' && data.message.trim()) {
+      return data.message.trim();
+    }
+  } catch {
+    // 非 JSON：继续按纯文本处理
+  }
+
+  return previewBody(text);
+}
+
+/**
+ * 安全地按 JSON 解析响应。
+ *
+ * 相比直接 `await response.json()`，它把「拿到 HTML 页面」和「空响应体」
+ * 这两种部署/域名类故障变成可读错误，而不是抛出
+ * "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON" 这类底层语法错误。
+ *
+ * @param response fetch 返回的原始响应
+ * @param context  用于报错的上下文，例如 "GET /api/admin/config"
+ */
+export async function readJsonResponse<T = any>(
+  response: Response,
+  context: string
+): Promise<T> {
+  const endpoint = describeEndpoint(response, context);
+
+  if (isHtmlResponse(response)) {
+    const body = await response.text().catch(() => '');
+    throw new Error(
+      `接口返回 HTML（域名/部署异常）：${endpoint}（text/html），无法按 JSON 解析。` +
+        `常见原因：该域名未同步部署、缺少 PASSWORD 等环境变量被重定向到 /warning、或命中静态站首页兜底。` +
+        (body ? ` 响应片段：${previewBody(body)}` : '')
+    );
+  }
+
+  const text = await response.text();
+  if (!text.trim()) {
+    throw new Error(`接口返回空响应：${endpoint}，无响应体可解析。`);
+  }
+
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(
+      `接口返回了非 JSON 内容：${endpoint}。响应片段：${previewBody(text)}`
+    );
+  }
 }
 
 export function getDoubanImageFallbackUrl(originalUrl: string): string | null {
