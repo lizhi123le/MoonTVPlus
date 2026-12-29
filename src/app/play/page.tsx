@@ -1510,11 +1510,6 @@ function PlayPageClient() {
           const count = applyDanmakuTimeline(danmakuData);
           console.log(`[弹幕] 缓存加载成功，共 ${count} 条`);
 
-          // 通知热力图等监听方：弹幕数据已写入插件
-          if (artPlayerRef.current) {
-            artPlayerRef.current.emit('danmaku:loaded');
-          }
-
           // 更新当前选择状态（使用实时计算的数量）
           if (cachedData.metadata) {
             setCurrentDanmakuSelection({
@@ -1666,6 +1661,7 @@ function PlayPageClient() {
 
         for (const keyword of keywordCandidates) {
           const searchResult = await searchAnime(keyword);
+          if (!isCurrent()) return 'done';
 
           if (!searchResult.success || searchResult.animes.length === 0) {
             console.log(`[弹幕] 关键词「${keyword}」没有搜索到弹幕源，尝试下一个关键词`);
@@ -6133,13 +6129,19 @@ function PlayPageClient() {
       query: string,
       matchTitle?: string
     ): Promise<SearchResult[]> => {
+      const scopeParams = [
+        localStorage.getItem('searchPrivateLibraryOnly') === 'true'
+          ? 'privateOnly=1'
+          : '',
+        localStorage.getItem('searchTvboxOnly') === 'true'
+          ? 'tvboxOnly=1'
+          : '',
+      ]
+        .filter(Boolean)
+        .join('&');
       const response = await fetchApi(
         appendSpecialSourceParam(
-          `/api/search?q=${encodeURIComponent(query.trim())}${
-            localStorage.getItem('searchPrivateLibraryOnly') === 'true'
-              ? '&privateOnly=1'
-              : ''
-          }`
+          `/api/search?q=${encodeURIComponent(query.trim())}${scopeParams ? `&${scopeParams}` : ''}`
         )
       );
       if (!response.ok) {
@@ -7580,7 +7582,6 @@ function PlayPageClient() {
         artPlayerRef.current.emit('danmaku:cleared');
       }
 
-
       console.log(`[弹幕加载] episodeId=${episodeId}, title="${title}", episodeIndex=${episodeIndex}`);
 
       const comments = await getDanmakuById(
@@ -7658,11 +7659,6 @@ function PlayPageClient() {
       setDanmakuNoMatch(false);
       console.log(`弹幕加载成功，共 ${count} 条`);
 
-      // 通知热力图等监听方：弹幕数据已写入插件（所有加载路径统一从这里广播）
-      if (artPlayerRef.current) {
-        artPlayerRef.current.emit('danmaku:loaded');
-      }
-
       // 更新当前选择状态，包含弹幕数量
       if (metadata) {
         setCurrentDanmakuSelection({
@@ -7678,7 +7674,7 @@ function PlayPageClient() {
 
       // 延迟一下让用户看到弹幕数量
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      return danmakuData.length;
+      return count;
     } catch (error) {
       console.error('加载弹幕失败:', error);
       if (isCurrent()) setDanmakuCount(0);
@@ -8053,6 +8049,7 @@ function PlayPageClient() {
     }> = [];
 
     for (const { anime, index } of orderedCandidates) {
+      if (match && !match.isCurrent()) return false;
       try {
         const episodesResult = await getEpisodes(anime.animeId);
 
@@ -8124,6 +8121,7 @@ function PlayPageClient() {
 
     // 严格匹配的源都拿不到弹幕，退回索引兜底（含索引±窗口，逐个试到有弹幕为止）
     for (const weak of weakCandidates) {
+      if (match && !match.isCurrent()) return false;
       try {
         setDanmakuEpisodesList(weak.episodes);
 

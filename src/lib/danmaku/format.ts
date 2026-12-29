@@ -1,5 +1,3 @@
-import type { DanmakuEpisode } from './types';
-
 /**
  * 移除弹幕标题中用【】包裹的来源标记，返回纯净标题。
  * 弹幕源常把来源（平台/字幕组等）用【】包裹放在标题里，展示分集名时应去掉。
@@ -91,38 +89,5 @@ export function buildDanmakuSearchKeywordCandidates(
   return result;
 }
 
-
-function extractEpisodeNumber(title: string): number | null {
-  const embyMatch = title.match(/[Ss]\d+[Ee](\d+)/);
-  if (embyMatch) return Number(embyMatch[1]);
-
-  const match = title.match(/^(\d+)$|第?\s*(\d+)\s*[集话話]?/);
-  return match ? Number(match[1] || match[2]) : null;
-}
-
-/** 优先按集号匹配，无法按标题匹配时使用列表顺序。 */
-export function matchDanmakuEpisode(
-  episodeIndex: number,
-  episodes: DanmakuEpisode[],
-  videoEpisodeTitle?: string,
-  episodeOffset = 0
-): DanmakuEpisode | null {
-  const episodeNumber = videoEpisodeTitle
-    ? extractEpisodeNumber(videoEpisodeTitle)
-    : null;
-  if (episodeNumber !== null) {
-    const target = episodeNumber + episodeOffset;
-    if (episodeOffset !== 0 && target < 1) return null;
-
-    const episode = episodes.find(
-      (item) => extractEpisodeNumber(item.episodeTitle || '') === target
-    );
-    if (episode) return episode;
-  }
-
-  const index =
-    episodeOffset === 0
-      ? Math.min(episodeIndex, episodes.length - 1)
-      : episodeIndex + episodeOffset;
-  return episodes[index] ?? null;
-}
+// 集数匹配统一由 @/lib/danmaku/match 提供（支持弹幕偏移与候选窗口），避免两处实现分叉
+export { matchDanmakuEpisode } from './match';
