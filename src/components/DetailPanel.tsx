@@ -16,7 +16,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { getBangumiSubjectUrl } from '@/lib/bangumi.client';
+import { useBangumiSubjectUrl } from '@/lib/bangumi.client';
 import { appendSpecialSourceParam } from '@/lib/special-source.client';
 import { getTMDBImageUrl } from '@/lib/tmdb.client';
 import { fetchApi, processImageUrl } from '@/lib/utils';
@@ -215,6 +215,9 @@ const DetailPanel: React.FC<DetailPanelProps> = ({
   const [isUsingTmdb] = useState(false);
   const [originalDetailData, setOriginalDetailData] =
     useState<DetailData | null>(null);
+  const bangumiSubjectUrl = useBangumiSubjectUrl(
+    isOpen && currentSource === 'bangumi' ? bangumiId || doubanId : undefined
+  );
 
   const getExternalUrl = () => {
     if (currentSource === 'douban' && doubanId) {
@@ -222,10 +225,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({
     }
 
     if (currentSource === 'bangumi') {
-      const actualBangumiId = bangumiId || doubanId;
-      if (actualBangumiId) {
-        return getBangumiSubjectUrl(actualBangumiId);
-      }
+      return bangumiSubjectUrl ?? null;
     }
 
     if (currentSource === 'tmdb') {

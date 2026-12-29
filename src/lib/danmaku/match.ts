@@ -41,9 +41,11 @@ export function buildDanmakuEpisodeCandidates(
   currentEpisodeIndex: number,
   danmakuEpisodes: DanmakuEpisodeLike[],
   videoEpisodeTitle?: string,
-  options?: { strict?: boolean; window?: number }
+  options?: { strict?: boolean; window?: number; episodeOffset?: number }
 ): DanmakuEpisodeLike[] {
   if (!danmakuEpisodes.length) return [];
+
+  const episodeOffset = options?.episodeOffset ?? 0;
 
   const result: DanmakuEpisodeLike[] = [];
   const seen = new Set<number>();
@@ -53,12 +55,13 @@ export function buildDanmakuEpisodeCandidates(
     result.push(ep);
   };
 
-  // 1. 集号严格命中（最高可信度）
+  // 1. 集号严格命中（最高可信度）。episodeOffset != 0 时按「弹幕偏移」平移目标集号。
   if (videoEpisodeTitle) {
     const episodeNum = extractDanmakuEpisodeNumber(videoEpisodeTitle);
     if (episodeNum !== null) {
-      const titleMatches = danmakuEpisodes.filter(
-        (ep) => extractDanmakuEpisodeNumber(ep.episodeTitle) === episodeNum
+      const targetNum = episodeNum + episodeOffset;
+      const titleMatches = targetNum < 1 ? [] : danmakuEpisodes.filter(
+        (ep) => extractDanmakuEpisodeNumber(ep.episodeTitle) === targetNum
       );
       titleMatches.forEach(add);
       if (titleMatches.length > 0) {
@@ -81,7 +84,7 @@ export function buildDanmakuEpisodeCandidates(
 
   // 2. 索引兜底：先把目标索引放进队列，再向两侧扩展窗口
   const baseIndex = Math.min(
-    Math.max(currentEpisodeIndex, 0),
+    Math.max(currentEpisodeIndex + episodeOffset, 0),
     danmakuEpisodes.length - 1
   );
   const before = result.length;
@@ -116,7 +119,7 @@ export function matchDanmakuEpisode(
   currentEpisodeIndex: number,
   danmakuEpisodes: DanmakuEpisodeLike[],
   videoEpisodeTitle?: string,
-  options?: { strict?: boolean }
+  options?: { strict?: boolean; episodeOffset?: number }
 ): DanmakuEpisodeLike | null {
   const candidates = buildDanmakuEpisodeCandidates(
     currentEpisodeIndex,
